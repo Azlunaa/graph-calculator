@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Gambar Rumus Jadi Grafik</title>
+<meta name="claude:search" content="Pembuat grafik fungsi bergaya buku tulis kotak-kotak, mirip GeoGebra versi ringan. Ketik banyak rumus sekaligus, slider otomatis untuk a, b, c, d, titik seperti (2,3), titik potong dan titik pada sumbu, serta penelusuran titik saat kursor di atas garis. Bisa digeser dan di-zoom.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  --paper:#f4f8ff;--grid:#cfdcf2;--card:#fff;--ink:#1a2552;--muted:#4d5a85;--red:#e0364a;--hl:#ffd84d;--hl-ink:#1a2552;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){--paper:#10152a;--grid:#222b52;--card:#1a2140;--ink:#edf1ff;--muted:#a8b2d3;--red:#ff7684;color-scheme:dark}
+}
+:root[data-theme="dark"]{--paper:#10152a;--grid:#222b52;--card:#1a2140;--ink:#edf1ff;--muted:#a8b2d3;--red:#ff7684;color-scheme:dark}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;position:relative;background-color:var(--paper);color:var(--ink);font-family:Nunito,system-ui,-apple-system,"Segoe UI",sans-serif;font-size:1.05rem;line-height:1.6;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px}
+@media (min-width:820px){body::before{content:"";position:absolute;top:0;bottom:0;left:calc(50% - 520px);width:2px;background:var(--red);opacity:.55}}
+main{max-width:960px;margin:0 auto;padding:34px 18px 60px}
+h1{font-family:"Bricolage Grotesque",Nunito,system-ui,sans-serif;font-weight:800;font-size:clamp(2.2rem,8vw,4rem);line-height:1.02;letter-spacing:-.03em;margin:0 0 10px;max-width:12em}
+.lead{font-size:1.15rem;color:var(--muted);margin:0 0 22px}
+.card{background:var(--card);border:2px solid var(--ink);border-radius:10px;box-shadow:5px 5px 0 var(--ink)}
+.inputs{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;padding:16px;align-items:start}
+.field{display:grid;gap:4px}
+.line{display:flex;align-items:center;gap:8px}
+.dot{flex:none;width:30px;height:30px;border-radius:50%;border:2px solid var(--ink);background:var(--c);cursor:pointer;padding:0}
+.dot[aria-pressed="false"]{background:transparent;border-color:var(--c)}
+input.f{flex:1;min-width:0;font:inherit;font-weight:600;color:var(--ink);background:var(--paper);border:2px solid var(--ink);border-radius:8px;padding:10px 12px;min-height:46px}
+input.f.bad{border-color:var(--red);background:color-mix(in srgb,var(--red) 12%,var(--card))}
+.x{flex:none;font:inherit;font-weight:800;width:42px;min-height:46px;border:2px solid var(--ink);border-radius:8px;background:var(--card);color:var(--ink);cursor:pointer}
+.msg{font-size:.86rem;color:var(--red);font-weight:700;margin:0}
+.msg:empty{display:none}
+.sl{display:grid;gap:2px;padding-left:38px}
+.sl label{display:grid;grid-template-columns:70px 1fr;align-items:center;gap:8px;font-weight:700;font-size:.92rem}
+.sl input{width:100%;min-height:30px;accent-color:var(--ink)}
+input:focus-visible,button:focus-visible,canvas:focus-visible{outline:4px solid var(--hl);outline-offset:2px;box-shadow:0 0 0 2px var(--ink)}
+.stage{margin-top:24px;position:relative;overflow:hidden}
+canvas{display:block;width:100%;height:min(66vh,520px);touch-action:none;cursor:crosshair}
+canvas.drag{cursor:grabbing}
+.tools{position:absolute;right:10px;top:10px;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.btn{font:inherit;font-weight:800;min-height:44px;min-width:44px;padding:0 14px;border:2px solid var(--ink);border-radius:8px;background:var(--card);color:var(--ink);cursor:pointer}
+.btn:hover,.chip:hover{background:var(--hl);color:var(--hl-ink)}
+.btn[aria-pressed="true"]{background:var(--ink);color:var(--card)}
+.read{border-top:2px solid var(--ink);padding:10px 14px;font-weight:600;color:var(--muted);min-height:3em;overflow-wrap:anywhere}
+h2{font-family:"Bricolage Grotesque",Nunito,system-ui,sans-serif;font-size:1.4rem;margin:34px 0 12px}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{font:inherit;text-align:left;min-height:50px;padding:6px 16px;border:2px solid var(--ink);border-radius:8px;background:var(--card);color:var(--ink);cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+.chip b{display:block;font-weight:800;line-height:1.2}
+.chip span{font-size:.88rem;opacity:.8}
+.chip:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+ol.steps{margin:0;padding:16px 20px 16px 42px;display:grid;gap:6px}
+ol.steps code{font-weight:800;background:var(--paper);border:1px solid var(--grid);border-radius:5px;padding:1px 7px}
+@media (prefers-reduced-motion:reduce){.chip:active{transform:none}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Gambar rumus jadi grafik</h1>
+  <p class="lead">Ketik rumus, garisnya langsung muncul.</p>
+
+  <section class="card inputs" id="inputs" aria-label="Daftar rumus"></section>
+
+  <div class="card stage">
+    <canvas id="cv" tabindex="0" role="img" aria-label="Grafik. Tombol panah menggeser, plus dan minus untuk zoom."></canvas>
+    <div class="tools">
+      <button class="btn" id="key" aria-pressed="true">Titik penting</button>
+      <button class="btn" id="zin" aria-label="Perbesar">+</button>
+      <button class="btn" id="zout" aria-label="Perkecil">−</button>
+      <button class="btn" id="reset">Ulangi</button>
+    </div>
+    <div class="read" id="read">Geser dengan jari atau mouse. Cubit atau scroll untuk zoom.</div>
+  </div>
+
+  <h2>Cara mengisi rumus</h2>
+  <ol class="card steps">
+    <li>Ketik rumus di kotak, pakai huruf <code>x</code>. Contoh: <code>2x+1</code></li>
+    <li>Kotak baru muncul sendiri. Isi lagi untuk garis lain.</li>
+    <li>Tulis <code>a</code> atau <code>b</code> di rumus, lalu geser slider yang muncul.</li>
+    <li>Mau titik? Tulis <code>(2,3)</code></li>
+  </ol>
+
+  <h2>Coba rumus ini</h2>
+  <div class="chips" id="chips"></div>
+</main>
+
+<script>
+(function(){
+  var COLORS=["#2563eb","#f97316","#c026d3","#059669","#e11d48","#0891b2","#ca8a04","#7c3aed"];
+  var PRESETS=[["Garis lurus","2x+1"],["Parabola","a*x^2+b"],["Gelombang","a*sin(b*x)"],["Akar","sqrt(x)"],["Kebalikan","1/x"],["Pangkat tiga","x^3-3x"],["Eksponen","2^x"],["Titik","(2,3)"]];
+  var FN1={sin:Math.sin,cos:Math.cos,tan:Math.tan,asin:Math.asin,acos:Math.acos,atan:Math.atan,sqrt:Math.sqrt,abs:Math.abs,ln:Math.log,log:Math.log10,exp:Math.exp,floor:Math.floor,ceil:Math.ceil};
+  var KNOWN=/asin|acos|atan|sin|cos|tan|sqrt|abs|ln|log|exp|floor|ceil|pi|./g;
+  var PT=/^\(\s*(-?\d*\.?\d+)\s*[,;]\s*(-?\d*\.?\d+)\s*\)$/, KEY="grafik-v4";
+
+  function compile(src,env){
+    var s=src.toLowerCase().replace(/\s+/g,"").replace(/π/g,"pi").replace(/,/g,".").replace(/^(?:[a-z]\(x\)|y)=/,"");
+    if(!s) return null;
+    var raw=s.match(/\d+\.?\d*|\.\d+|[a-z]+|[-+*\/^()]|./g),tk=[],used=[],i=0;
+    raw.forEach(function(t){ if(/^[a-z]+$/.test(t)) Array.prototype.push.apply(tk,t.match(KNOWN)); else tk.push(t); });
+    function isVal(t){return t!==undefined&&(/^(\d|\.)/.test(t)||/^[a-z]/.test(t)||t==="(");}
+    function bin(o,l,r){return function(x){var a=l(x),b=r(x);return o==="+"?a+b:o==="-"?a-b:o==="*"?a*b:a/b;};}
+    function expr(){var a=term();while(tk[i]==="+"||tk[i]==="-"){var o=tk[i++];a=bin(o,a,term());}return a;}
+    function term(){
+      var a=unary();
+      for(;;){var t=tk[i];
+        if(t==="*"||t==="/"){i++;a=bin(t,a,unary());}
+        else if(isVal(t)){a=bin("*",a,unary());}
+        else break;}
+      return a;
+    }
+    function unary(){
+      if(tk[i]==="-"){i++;var u=unary();return function(x){return -u(x);};}
+      if(tk[i]==="+"){i++;return unary();}
+      var a=atom();
+      if(tk[i]==="^"){i++;var b=unary();return function(x){return Math.pow(a(x),b(x));};}
+      return a;
+    }
+    function atom(){
+      var t=tk[i++];
+      if(t===undefined) throw 1;
+      if(/^(\d|\.)/.test(t)){var n=parseFloat(t);if(isNaN(n)) throw 1;return function(){return n;};}
+      if(t==="x") return function(x){return x;};
+      if(t==="pi") return function(){return Math.PI;};
+      if(t==="e") return function(){return Math.E;};
+      if(/^[a-d]$/.test(t)){if(env[t]===undefined) env[t]=1;if(used.indexOf(t)<0) used.push(t);return function(){return env[t];};}
+      if(t==="("){var v=expr();if(tk[i++]!==")") throw 1;return v;}
+      if(FN1[t]){if(tk[i++]!=="(") throw 1;var a=expr();if(tk[i++]!==")") throw 1;var f=FN1[t];return function(x){return f(a(x));};}
+      throw 1;
+    }
+    try{var r=expr();return i<tk.length?undefined:{f:r,params:used.sort()};}catch(e){return undefined;}
+  }
+
+  var rows=[],nid=0,box=document.getElementById("inputs");
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(rows.filter(function(r){return r.text.trim();}).map(function(r){return{t:r.text,v:r.vis};})));}catch(e){}}
+  function evaluate(r){
+    var m=r.text.trim().match(PT);
+    if(m){r.pt={x:parseFloat(m[1]),y:parseFloat(m[2])};r.f=null;r.bad=false;r.params=[];return;}
+    r.pt=null;
+    var res=compile(r.text,r.env);
+    if(res===null){r.f=null;r.bad=false;r.params=[];}
+    else if(res===undefined){r.f=null;r.bad=true;}
+    else{r.f=res.f;r.bad=false;r.params=res.params;}
+  }
+  function addRow(text,vis){
+    var r={text:text||"",vis:vis!==false,f:null,pt:null,bad:false,params:[],env:{},color:COLORS[nid%COLORS.length],psig:""};
+    nid++;rows.push(r);evaluate(r);
+    var el=document.createElement("div");el.className="field";el.style.setProperty("--c",r.color);
+    el.innerHTML='<div class="line"><button class="dot" type="button" aria-label="Tampilkan atau sembunyikan"></button><input class="f" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Ketik rumus" aria-label="Rumus"><button class="x" type="button" aria-label="Hapus">×</button></div><p class="msg" role="status"></p><div class="sl"></div>';
+    var dot=el.querySelector(".dot"),inp=el.querySelector("input.f"),msg=el.querySelector(".msg"),sl=el.querySelector(".sl");
+    inp.value=r.text;dot.setAttribute("aria-pressed",String(r.vis));
+    function sync(){
+      inp.classList.toggle("bad",r.bad);
+      msg.textContent=r.bad?"Rumus belum bisa dibaca. Cek tanda kurung dan tulisannya.":"";
+      var sig=r.params.join("");
+      if(sig!==r.psig&&!r.bad){
+        r.psig=sig;sl.innerHTML="";
+        r.params.forEach(function(p){
+          var lb=document.createElement("label"),sp=document.createElement("span"),rg=document.createElement("input");
+          rg.type="range";rg.min="-5";rg.max="5";rg.step="0.1";rg.value=r.env[p];rg.setAttribute("aria-label","Nilai "+p);
+          sp.textContent=p+" = "+(+r.env[p]).toFixed(1);
+          rg.addEventListener("input",function(){r.env[p]=parseFloat(rg.value);sp.textContent=p+" = "+(+rg.value).toFixed(1);draw();});
+          lb.appendChild(sp);lb.appendChild(rg);sl.appendChild(lb);
+        });
+      }
+    }
+    sync();
+    inp.addEventListener("input",function(){
+      r.text=inp.value;evaluate(r);sync();draw();save();
+      if(r===rows[rows.length-1]&&r.text.trim()) addRow("",true);
+    });
+    dot.addEventListener("click",function(){r.vis=!r.vis;dot.setAttribute("aria-pressed",String(r.vis));draw();save();});
+    el.querySelector(".x").addEventListener("click",function(){
+      rows.splice(rows.indexOf(r),1);el.remove();
+      if(!rows.length||rows[rows.length-1].text.trim()) addRow("",true);
+      draw();save();
+    });
+    box.appendChild(el);
+  }
+  var saved=null;
+  try{saved=JSON.parse(localStorage.getItem(KEY));}catch(e){}
+  if(!(saved instanceof Array)||!saved.length) saved=[{t:"a*x^2-4",v:true},{t:"sin(x)",v:true},{t:"(2,3)",v:true}];
+  saved.forEach(function(o){if(o&&typeof o.t==="string") addRow(o.t,o.v);});
+  addRow("",true);
+
+  var chips=document.getElementById("chips");
+  PRESETS.forEach(function(p){
+    var b=document.createElement("button");b.type="button";b.className="chip";b.innerHTML='<b>'+p[0]+'</b><span>'+p[1]+'</span>';
+    b.addEventListener("click",function(){
+      var all=box.querySelectorAll("input.f"),li=all[all.length-1];
+      li.value=p[1];li.dispatchEvent(new Event("input"));
+      document.getElementById("cv").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth",block:"center"});
+    });
+    chips.appendChild(b);
+  });
+
+  var cv=document.getElementById("cv"),ctx=cv.getContext("2d"),dpr=1,W=0,H=0,view={cx:0,cy:0,s:44},showKey=true,hover=null;
+  function css(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim();}
+  function nice(r){var p=Math.pow(10,Math.floor(Math.log10(r))),m=r/p;return(m<=1?1:m<=2?2:m<=5?5:10)*p;}
+  function fmt(n){return(Math.abs(n)<1e-9?0:+n.toPrecision(5)).toString().replace("-","−");}
+  function fmt3(n){return(Math.abs(n)<1e-9?0:+n.toPrecision(3)).toString().replace("-","−");}
+  function val(f,x){try{var y=f(x);return isFinite(y)?y:NaN;}catch(e){return NaN;}}
+  function resize(){dpr=window.devicePixelRatio||1;W=cv.clientWidth;H=cv.clientHeight;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);draw();}
+
+  function keypoints(x0,x1){
+    var fs=rows.filter(function(r){return r.vis&&r.f;}),pts=[],N=500,dx=(x1-x0)/N,s=view.s;
+    function add(x,y){
+      if(!isFinite(y)) return;
+      for(var i=0;i<pts.length;i++){if(Math.abs(pts[i].x-x)*s<7&&Math.abs(pts[i].y-y)*s<7) return;}
+      if(pts.length<40) pts.push({x:x,y:y});
+    }
+    function bis(g,a,b){
+      var ga=g(a);
+      for(var i=0;i<40;i++){var m=(a+b)/2,gm=g(m);if(isNaN(gm)) return null;if((ga<0)===(gm<0)){a=m;ga=gm;}else b=m;}
+      var m2=(a+b)/2;return Math.abs(g(m2))<0.02?m2:null;
+    }
+    function scan(g,yOf){
+      var px=x0,prev=g(x0);
+      for(var i=1;i<=N;i++){
+        var x=x0+i*dx,v=g(x);
+        if(isFinite(prev)&&isFinite(v)){
+          if(prev===0) add(px,yOf(px));
+          else if(prev*v<0){var r=bis(g,px,x);if(r!==null) add(r,yOf(r));}
+        }
+        prev=v;px=x;
+      }
+    }
+    fs.forEach(function(r){
+      scan(function(x){return val(r.f,x);},function(){return 0;});
+      if(x0<=0&&0<=x1) add(0,val(r.f,0));
+    });
+    for(var a=0;a<fs.length;a++)for(var b=a+1;b<fs.length;b++){
+      (function(fa,fb){scan(function(x){return val(fa,x)-val(fb,x);},function(x){return val(fa,x);});})(fs[a].f,fs[b].f);
+    }
+    return pts;
+  }
+
+  function draw(){
+    if(!W||!H) return;
+    var s=view.s,cx=view.cx,cy=view.cy,gridC=css("--grid"),ink=css("--ink"),muted=css("--muted"),card=css("--card");
+    ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle=card;ctx.fillRect(0,0,W,H);
+    var X=function(x){return W/2+(x-cx)*s;},Y=function(y){return H/2-(y-cy)*s;};
+    var step=nice(76/s),sub=step/5,x0=cx-W/2/s,x1=cx+W/2/s,y0=cy-H/2/s,y1=cy+H/2/s,k;
+    function lines(st,al){
+      ctx.globalAlpha=al;ctx.strokeStyle=gridC;ctx.lineWidth=1;ctx.beginPath();
+      for(k=Math.ceil(x0/st);k<=Math.floor(x1/st);k++){var a=Math.round(X(k*st))+.5;ctx.moveTo(a,0);ctx.lineTo(a,H);}
+      for(k=Math.ceil(y0/st);k<=Math.floor(y1/st);k++){var b=Math.round(Y(k*st))+.5;ctx.moveTo(0,b);ctx.lineTo(W,b);}
+      ctx.stroke();ctx.globalAlpha=1;
+    }
+    if(sub*s>9) lines(sub,.4);
+    lines(step,1);
+    ctx.strokeStyle=ink;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,Y(0));ctx.lineTo(W,Y(0));ctx.moveTo(X(0),0);ctx.lineTo(X(0),H);ctx.stroke();
+    var ay=Math.min(Math.max(Y(0),4),H-22),ax=Math.min(Math.max(X(0),40),W-4);
+    ctx.font="700 13px Nunito,system-ui,sans-serif";ctx.lineJoin="round";
+    function lab(t,x,y,al,col){ctx.textAlign=al;ctx.lineWidth=4;ctx.strokeStyle=card;ctx.strokeText(t,x,y);ctx.fillStyle=col||muted;ctx.fillText(t,x,y);}
+    for(k=Math.ceil(x0/step);k<=Math.floor(x1/step);k++){if(k) lab(fmt(k*step),X(k*step),ay+16,"center");}
+    for(k=Math.ceil(y0/step);k<=Math.floor(y1/step);k++){if(k) lab(fmt(k*step),ax-6,Y(k*step)+4,"right");}
+    lab("0",ax-6,ay+16,"right");
+    ctx.lineWidth=3.5;ctx.lineCap="round";
+    rows.forEach(function(r){
+      if(!r.vis||!r.f) return;
+      ctx.strokeStyle=r.color;ctx.beginPath();
+      var pen=false,prev=0;
+      for(var p=0;p<=W;p++){
+        var x=cx+(p-W/2)/s,y=val(r.f,x);
+        if(isNaN(y)){pen=false;continue;}
+        var yy=Y(y);
+        if(pen&&Math.abs(yy-prev)>H*1.5) pen=false;
+        if(!pen){ctx.moveTo(p,yy);pen=true;}else ctx.lineTo(p,yy);
+        prev=yy;
+      }
+      ctx.stroke();
+    });
+    function dotAt(x,y,rad,fill){ctx.beginPath();ctx.arc(X(x),Y(y),rad,0,6.2832);ctx.fillStyle=fill;ctx.fill();ctx.lineWidth=2.5;ctx.strokeStyle=ink;ctx.stroke();}
+    if(showKey){
+      var kp=keypoints(x0,x1);
+      kp.forEach(function(p){dotAt(p.x,p.y,5,card);if(kp.length<=10) lab("("+fmt3(p.x)+", "+fmt3(p.y)+")",X(p.x)+9,Y(p.y)-9,"left",ink);});
+    }
+    rows.forEach(function(r){
+      if(!r.vis||!r.pt) return;
+      dotAt(r.pt.x,r.pt.y,7,r.color);
+      lab("("+fmt3(r.pt.x)+", "+fmt3(r.pt.y)+")",X(r.pt.x)+11,Y(r.pt.y)-11,"left",ink);
+    });
+    if(hover){dotAt(hover.x,hover.y,7,hover.c);lab("("+fmt3(hover.x)+", "+fmt3(hover.y)+")",X(hover.x)+11,Y(hover.y)-12,"left",ink);}
+  }
+
+  var ptrs={},last=0,readEl=document.getElementById("read");
+  function ids(){return Object.keys(ptrs);}
+  function dist(){var a=ptrs[ids()[0]],b=ptrs[ids()[1]];return Math.hypot(a.x-b.x,a.y-b.y);}
+  function zoom(f,mx,my){
+    var wx=view.cx+(mx-W/2)/view.s,wy=view.cy-(my-H/2)/view.s;
+    view.s=Math.min(3000,Math.max(3,view.s*f));
+    view.cx=wx-(mx-W/2)/view.s;view.cy=wy+(my-H/2)/view.s;draw();
+  }
+  cv.addEventListener("pointerdown",function(e){cv.setPointerCapture(e.pointerId);ptrs[e.pointerId]={x:e.clientX,y:e.clientY};cv.classList.add("drag");hover=null;last=ids().length===2?dist():0;});
+  cv.addEventListener("pointermove",function(e){
+    var p=ptrs[e.pointerId],r=cv.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top;
+    if(p){
+      if(ids().length===2){
+        p.x=e.clientX;p.y=e.clientY;var d=dist(),a=ptrs[ids()[0]],b=ptrs[ids()[1]];
+        if(last) zoom(d/last,(a.x+b.x)/2-r.left,(a.y+b.y)/2-r.top);
+        last=d;
+      } else {view.cx-=(e.clientX-p.x)/view.s;view.cy+=(e.clientY-p.y)/view.s;p.x=e.clientX;p.y=e.clientY;draw();}
+      return;
+    }
+    var wx=view.cx+(px-W/2)/view.s,wy=view.cy-(py-H/2)/view.s,best=null;
+    rows.forEach(function(rw){
+      if(!rw.vis||!rw.f) return;
+      var y=val(rw.f,wx);if(isNaN(y)) return;
+      var d=Math.abs((H/2-(y-view.cy)*view.s)-py);
+      if(d<18&&(!best||d<best.d)) best={x:wx,y:y,c:rw.color,d:d};
+    });
+    hover=best;
+    readEl.textContent=best?"Titik pada garis: x = "+fmt(best.x)+", y = "+fmt(best.y):"x = "+fmt(wx)+", y = "+fmt(wy);
+    draw();
+  });
+  function end(e){delete ptrs[e.pointerId];last=0;if(!ids().length) cv.classList.remove("drag");}
+  cv.addEventListener("pointerup",end);cv.addEventListener("pointercancel",end);
+  cv.addEventListener("pointerleave",function(){if(hover){hover=null;draw();}});
+  cv.addEventListener("wheel",function(e){e.preventDefault();var r=cv.getBoundingClientRect();zoom(Math.exp(-e.deltaY*.0015),e.clientX-r.left,e.clientY-r.top);},{passive:false});
+  cv.addEventListener("keydown",function(e){
+    var m=60/view.s,h=true;
+    if(e.key==="ArrowLeft") view.cx-=m;else if(e.key==="ArrowRight") view.cx+=m;else if(e.key==="ArrowUp") view.cy+=m;else if(e.key==="ArrowDown") view.cy-=m;
+    else if(e.key==="+"||e.key==="="){zoom(1.25,W/2,H/2);return;}else if(e.key==="-"){zoom(.8,W/2,H/2);return;}else h=false;
+    if(h){e.preventDefault();draw();}
+  });
+  document.getElementById("zin").addEventListener("click",function(){zoom(1.4,W/2,H/2);});
+  document.getElementById("zout").addEventListener("click",function(){zoom(1/1.4,W/2,H/2);});
+  document.getElementById("reset").addEventListener("click",function(){view={cx:0,cy:0,s:44};draw();});
+  var kb=document.getElementById("key");
+  kb.addEventListener("click",function(){showKey=!showKey;kb.setAttribute("aria-pressed",String(showKey));draw();});
+  window.addEventListener("resize",resize);
+  try{matchMedia("(prefers-color-scheme:dark)").addEventListener("change",draw);}catch(e){}
+  if(document.fonts&&document.fonts.ready) document.fonts.ready.then(draw);
+  resize();
+})();
+</script>
+</body>
+</html>
